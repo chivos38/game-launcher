@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' file:; style-src 'self' 'unsafe-inline' file:; img-src 'self' data: file:; connect-src 'self' file:;">
+  <title>Game Launcher</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+
+  <div class="flash" id="flash"></div>
+
+  <!-- ================= TOP BAR — HALF MODULE ================= -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark"><i></i><i></i><i></i><i></i></div>
+      <div class="brand-name">GAME<br>LAUNCHER</div>
+    </div>
+
+    <nav class="nav" id="nav">
+      <button class="nav-tab is-active" data-view="library"><span class="mono">01</span>БИБЛИОТЕКА</button>
+      <button class="nav-tab" data-view="journal"><span class="mono">02</span>ЖУРНАЛ</button>
+      <button class="nav-tab" data-view="manage"><span class="mono">03</span>УПРАВЛЕНИЕ</button>
+      <button class="nav-tab" data-view="profiles"><span class="mono">04</span>ПРОФИЛИ</button>
+      <button class="nav-tab" data-view="settings"><span class="mono">05</span>СИСТЕМА</button>
+    </nav>
+
+    <div class="drag-grip" id="drag-grip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+    <div class="topbar-right">
+      <div class="tb-stat"><span class="label">ИГР</span><b class="mono" id="tb-games">00</b></div>
+      <div class="tb-stat"><span class="label">ВРЕМЯ</span><b class="mono" id="tb-clock">00:00</b></div>
+      <button class="tb-btn" id="btn-theme" title="Сменить тему"><span id="theme-glyph">DARK</span></button>
+      <div class="win">
+        <button class="win-btn" id="btn-min" title="Свернуть">–</button>
+        <button class="win-btn" id="btn-max" title="Развернуть">□</button>
+        <button class="win-btn win-close" id="btn-close" title="Закрыть">×</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= STAGE ================= -->
+  <main class="stage">
+
+    <!-- ---------- 01 LIBRARY ---------- -->
+    <section class="view is-active" data-view="library">
+      <div class="grid grid-lib">
+
+        <section class="cell cell--a catalog" id="catalog-cell">
+          <div class="cell-head">
+            <span class="label">КАРТОТЕКА</span>
+            <span class="label mono" id="cat-total">00</span>
+          </div>
+
+          <div class="cat-tools">
+            <div class="search-row">
+              <span class="search-glyph mono">/</span>
+              <input id="cat-search" type="text" placeholder="ПОИСК ПО НАЗВАНИЮ" autocomplete="off" spellcheck="false">
+              <button class="search-clear hidden" id="cat-search-clear" type="button" title="Очистить поиск">×</button>
+            </div>
+            <div class="cat-filters">
+              <button class="chip is-on" type="button" data-filter="all">ВСЕ</button>
+              <button class="chip" type="button" data-filter="steam">STEAM</button>
+              <button class="chip" type="button" data-filter="own">СВОИ</button>
+              <button class="chip chip--toggle" type="button" id="cat-hidden" title="Показывать скрытые игры">СКРЫТЫЕ</button>
+            </div>
+            <label class="sort-row">
+              <span class="label">СОРТИРОВКА</span>
+              <select id="cat-sort" title="Порядок игр в картотеке">
+                <option value="order">ПО ПОРЯДКУ</option>
+                <option value="name">ПО ИМЕНИ</option>
+                <option value="time">ПО ВРЕМЕНИ</option>
+                <option value="added">ПО ДАТЕ</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="scroll catalog-list" id="game-list"></div>
+          <button class="catalog-add" id="btn-add">
+            <span class="plus mono">+</span>ДОБАВИТЬ ИГРУ
+          </button>
+        </section>
+
+        <section class="cell cell--light hero">
+          <div class="hero-art"><div class="sigil" id="hero-sigil"></div></div>
+          <div class="hero-body">
+            <div class="hero-head">
+              <span class="tag tag--ink">ВЫБРАНО</span>
+              <span class="tag tag--volt hidden" id="hero-running">В ИГРЕ</span>
+              <span class="tag tag--line hidden" id="hero-hidden">СКРЫТА</span>
+              <span class="mono hero-idx" id="hero-idx">00/00</span>
+              <button class="mini mini--ink" id="btn-hide-current" title="Скрыть игру из картотеки">СКРЫТЬ</button>
+              <button class="mini mini--ink" id="btn-edit-current">ПРАВКА</button>
+            </div>
+            <h1 class="hero-title" id="hero-title">—</h1>
+            <div class="hero-kv">
+              <div class="kv"><span>ПУНКТЫ</span><b class="mono" id="hero-items">0</b></div>
+              <div class="kv"><span>АКТИВНО</span><b class="mono" id="hero-active">0</b></div>
+              <div class="kv"><span>НАИГРАНО</span><b class="mono" id="hero-hours">0 М</b></div>
+            </div>
+            <div class="meter"><i id="hero-meter"></i></div>
+            <p class="hero-note" id="hero-note">Выберите игру в картотеке</p>
+          </div>
+        </section>
+
+        <section class="cell cell--play play">
+          <button class="play-btn" id="btn-launch">
+            <span class="play-kicker mono">ЗАПУСК</span>
+            <span class="play-word">ИГРАТЬ</span>
+            <span class="play-foot mono" id="play-foot">0 / 0</span>
+          </button>
+          <button class="play-stop" id="btn-stop">ЗАКРЫТЬ ЗАПУЩЕННОЕ</button>
+        </section>
+
+        <section class="cell cell--b items" id="items-cell">
+          <div class="cell-head">
+            <span class="label">ПУНКТЫ ЗАПУСКА</span>
+            <div class="head-actions">
+              <button class="mini" id="btn-all">ВСЕ</button>
+              <button class="mini" id="btn-none">СНЯТЬ</button>
+            </div>
+          </div>
+          <div class="scroll items-list" id="item-list"></div>
+          <button class="catalog-add" id="btn-add-item"><span class="plus mono">+</span>ДОБАВИТЬ ПУНКТ</button>
+        </section>
+
+        <section class="cell cell--c telemetry">
+          <div class="cell-head"><span class="label">ТЕЛЕМЕТРИЯ</span></div>
+          <div class="tel">
+            <div class="kv2"><span>ИГР</span><b class="mono" id="tel-games">0</b></div>
+            <div class="kv2"><span>ПУНКТОВ</span><b class="mono" id="tel-items">0</b></div>
+            <div class="kv2"><span>ВСЕГО ЧАСОВ</span><b class="mono" id="tel-hours">0 Ч</b></div>
+            <div class="kv2"><span>ТЕМА</span><b class="mono" id="tel-theme">DARK</b></div>
+            <div class="kv2"><span>ВЕРСИЯ</span><b class="mono" id="tel-version">—</b></div>
+          </div>
+          <div class="tel-foot mono" id="tel-config">—</div>
+        </section>
+
+      </div>
+    </section>
+
+    <!-- ---------- 02 JOURNAL ---------- -->
+    <section class="view" data-view="journal">
+      <div class="grid grid-journal">
+        <section class="cell cell--light journal-main">
+          <div class="cell-head">
+            <span class="label label--ink">ЖУРНАЛ ЗАПУСКА</span>
+            <div class="head-actions">
+              <button class="mini mini--ink" id="btn-copy-errors" title="Скопировать все ошибки">КОПИРОВАТЬ ОШИБКИ</button>
+              <button class="mini mini--ink" id="btn-log-clear">ОЧИСТИТЬ</button>
+            </div>
+          </div>
+          <div class="scroll log" id="log-list"></div>
+          <div class="log-empty" id="log-empty">
+            <span class="log-empty-num mono">00</span>
+            <span class="log-empty-title">ЖУРНАЛ ПУСТ</span>
+            <span class="log-empty-hint mono">ЗАПУСТИТЕ ИГРУ — ЗАПИСИ ПОЯВЯТСЯ ЗДЕСЬ</span>
+          </div>
+        </section>
+        <section class="cell cell--b journal-side">
+          <div class="cell-head"><span class="label">СВОДКА</span></div>
+          <div class="tel">
+            <div class="kv2"><span>ЗАПИСЕЙ</span><b class="mono" id="log-count">0</b></div>
+            <div class="kv2"><span>ОШИБОК</span><b class="mono" id="log-errors">0</b></div>
+          </div>
+          <div class="legend">
+            <div class="legend-row"><span class="legend-sq ok"></span><span class="mono">OK</span><span>запуск выполнен</span></div>
+            <div class="legend-row"><span class="legend-sq err"></span><span class="mono">ERR</span><span>ошибка — клик копирует строку</span></div>
+            <div class="legend-row"><span class="legend-sq hdr"></span><span class="mono">HDR</span><span>заголовок сессии</span></div>
+          </div>
+          <div class="side-note">
+            <p>Каждый запуск, задержка и закрытие процесса фиксируются здесь без сокращений.</p>
+            <button class="block-btn" id="btn-config-2">ПАПКА КОНФИГА</button>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ---------- 03 MANAGE ---------- -->
+    <section class="view" data-view="manage">
+      <div class="grid grid-manage">
+        <section class="cell cell--b manage-tabs">
+          <button class="seg is-active" data-panel="p-new">
+            <span class="seg-num mono">01</span>
+            <span class="seg-text"><span class="seg-title">НОВАЯ ИГРА</span><span class="seg-sub">ВКЛАДКА И ПЕРВЫЙ ПУНКТ</span></span>
+          </button>
+          <button class="seg" data-panel="p-item">
+            <span class="seg-num mono">02</span>
+            <span class="seg-text"><span class="seg-title">ПУНКТ В ИГРУ</span><span class="seg-sub">ТРЕЙНЕР, МОД, ЛАУНЧЕР</span></span>
+          </button>
+          <button class="seg" data-panel="p-edit">
+            <span class="seg-num mono">03</span>
+            <span class="seg-text"><span class="seg-title">ИЗМЕНИТЬ</span><span class="seg-sub">НАЗВАНИЕ, УЗОР, ЧАСЫ, ПУТИ</span></span>
+          </button>
+          <button class="seg" data-panel="p-steam">
+            <span class="seg-num mono">04</span>
+            <span class="seg-text"><span class="seg-title">ИМПОРТ STEAM</span><span class="seg-sub">БИБЛИОТЕКА STEAM</span></span>
+          </button>
+        </section>
+
+        <section class="cell cell--a manage-body">
+          <div class="panel is-active" id="p-new">
+            <div class="panel-head">
+              <span class="label">НОВАЯ ИГРА</span>
+              <span class="panel-note">Создаёт новую вкладку в картотеке и первый пункт запуска</span>
+            </div>
+            <div class="panel-split">
+            <div class="form-grid">
+              <label class="field"><span>НАЗВАНИЕ ИГРЫ <i class="hint" data-tip="Вкладка в картотеке слева. Одна игра может содержать сколько угодно пунктов запуска.">?</i></span>
+                <input id="new-game" type="text" placeholder="DOOM ETERNAL" autocomplete="off">
+              </label>
+              <label class="field"><span>НАЗВАНИЕ ПУНКТА <i class="hint" data-tip="Кнопка внутри игры: сама игра, трейнер, мод или браузер с чатом. Видно в списке пунктов.">?</i></span>
+                <input id="new-item" type="text" placeholder="DOOM ETERNAL" autocomplete="off">
+              </label>
+              <div class="field span2"><span>ПУТЬ К EXE ИЛИ STEAM-ССЫЛКА <i class="hint" data-tip="Полный путь к .exe, ссылка steam://rungameid/ID или https://. Тип определится сам.">?</i></span>
+                <span class="input-row">
+                  <input id="new-path" type="text" placeholder="steam://rungameid/782330" autocomplete="off">
+                  <button class="mini-btn" id="new-browse">ОБЗОР</button>
+                </span>
+              </div>
+              <div class="field span2"><span>АРГУМЕНТЫ <i class="hint" data-tip="Параметры командной строки, которые программа получит при старте. Готовые наборы — ниже.">?</i></span>
+                <input id="new-args" type="text" placeholder="-windowed" autocomplete="off">
+                <div class="presets" data-presets="new-args"></div>
+              </div>
+              <label class="check"><input id="new-default" type="checkbox" checked><span>ВКЛЮЧИТЬ ПО УМОЛЧАНИЮ</span></label>
+
+              <div class="form-note span2">
+                <div class="note-row"><span class="mono">EXE</span><span>Полный путь к исполняемому файлу: C:\Games\Doom\DOOMEternalx64vk.exe</span></div>
+                <div class="note-row"><span class="mono">STEAM</span><span>steam://rungameid/782330 — запуск через клиент, без риска для VAC</span></div>
+                <div class="note-row"><span class="mono">URL</span><span>https://… — откроется в браузере по умолчанию</span></div>
+              </div>
+
+              <div class="steps span2">
+                <span class="label">КАК ЭТО РАБОТАЕТ</span>
+                <div class="steps-row">
+                  <div class="step"><span class="mono">01</span><b>НАЗВАНИЕ</b><p>Появится отдельной строкой в картотеке слева</p></div>
+                  <div class="step"><span class="mono">02</span><b>ПУТЬ</b><p>.exe, steam:// или https:// — тип определится сам</p></div>
+                  <div class="step"><span class="mono">03</span><b>ДОБАВИТЬ</b><p>Пункт создастся и сразу включится в запуск</p></div>
+                </div>
+              </div>
+            </div>
+
+            <aside class="preview">
+              <div class="preview-head"><span class="label">ПРЕДПРОСМОТР</span></div>
+              <div class="preview-card">
+                <div class="pv-top">
+                  <span class="pv-idx mono">NEW</span>
+                  <span class="tag tag--line" id="pv-kind">EXE</span>
+                </div>
+                <div class="pv-name" id="pv-name">НАЗВАНИЕ ИГРЫ</div>
+                <div class="pv-list">
+                  <div class="pv-row"><span class="mono">01</span><span id="pv-item">ПУНКТ —</span></div>
+                  <div class="pv-row"><span class="mono">ARGS</span><span id="pv-args">—</span></div>
+                </div>
+                <div class="pv-path mono" id="pv-path">ПУТЬ НЕ УКАЗАН</div>
+              </div>
+              <div class="pv-foot mono">ТАК ИГРА ПОЯВИТСЯ В КАРТОТЕКЕ</div>
+            </aside>
+            </div>
+            <div class="panel-foot">
+              <button class="btn-solid" id="new-add">ДОБАВИТЬ ИГРУ</button>
+            </div>
+          </div>
+
+          <div class="panel" id="p-item">
+            <div class="panel-head">
+              <span class="label">ПУНКТ В СУЩЕСТВУЮЩУЮ ИГРУ</span>
+              <span class="panel-note">Трейнер, мод, лаунчер — всё, что нужно поднимать вместе с игрой</span>
+            </div>
+            <div class="panel-split">
+            <div class="form-grid">
+              <label class="field"><span>ИГРА</span><select id="prog-game"></select></label>
+              <label class="field"><span>НАЗВАНИЕ ПУНКТА <i class="hint" data-tip="Как пункт будет называться в списке запуска. Например: «Трейнер» или «VK-чат».">?</i></span>
+                <input id="prog-name" type="text" placeholder="ТРЕЙНЕР" autocomplete="off">
+              </label>
+              <div class="field span2"><span>ПУТЬ К EXE <i class="hint" data-tip="Может быть .exe, steam://-ссылка или https://. Для трейнера — путь к его exe.">?</i></span>
+                <span class="input-row">
+                  <input id="prog-path" type="text" placeholder="C:\Games\tool.exe" autocomplete="off">
+                  <button class="mini-btn" id="prog-browse">ОБЗОР</button>
+                </span>
+              </div>
+              <div class="field span2"><span>АРГУМЕНТЫ <i class="hint" data-tip="Параметры командной строки. Пресеты ниже подставляются одним кликом.">?</i></span>
+                <input id="prog-args" type="text" placeholder="—" autocomplete="off">
+                <div class="presets" data-presets="prog-args"></div>
+              </div>
+              <label class="field"><span>ЗАДЕРЖКА, СЕК <i class="hint" data-tip="Пауза перед запуском этого пункта — чтобы игра успела подняться, прежде чем стартует трейнер.">?</i></span>
+                <input id="prog-delay" type="number" min="0" value="0">
+              </label>
+              <label class="check"><input id="prog-default" type="checkbox"><span>ВКЛЮЧИТЬ ПО УМОЛЧАНИЮ</span></label>
+
+              <div class="form-note span2">
+                <div class="note-row"><span class="mono">DELAY</span><span>Пауза перед запуском пункта — если игра стартует не мгновенно</span></div>
+                <div class="note-row"><span class="mono">ARGS</span><span>Аргументы командной строки, например -windowed или -novid</span></div>
+                <div class="note-row"><span class="mono">PATH</span><span>Пункт может вести на .exe, steam:// или https://</span></div>
+              </div>
+
+              <div class="chain span2">
+                <span class="label">ПОРЯДОК ЗАПУСКА</span>
+                <div class="chain-flow" id="chain-flow"></div>
+                <p class="chain-hint mono">ПЕРЕТАЩИТЕ КАРТОЧКИ, ЧТОБЫ ИЗМЕНИТЬ ПОРЯДОК</p>
+              </div>
+            </div>
+
+            <aside class="preview">
+              <div class="preview-head"><span class="label">ПРЕДПРОСМОТР</span></div>
+              <div class="preview-card">
+                <div class="pv-top">
+                  <span class="pv-idx mono">ITEM</span>
+                  <span class="tag tag--line" id="qv-kind">EXE</span>
+                </div>
+                <div class="pv-name" id="qv-name">НАЗВАНИЕ ПУНКТА</div>
+                <div class="pv-list">
+                  <div class="pv-row"><span class="mono">GAME</span><span id="qv-game">—</span></div>
+                  <div class="pv-row"><span class="mono">DELAY</span><span id="qv-delay">0 С</span></div>
+                </div>
+                <div class="pv-path mono" id="qv-path">ПУТЬ НЕ УКАЗАН</div>
+              </div>
+              <div class="pv-foot mono">ПОЯВИТСЯ В СПИСКЕ ПУНКТОВ ИГРЫ</div>
+            </aside>
+            </div>
+            <div class="panel-foot">
+              <button class="btn-solid" id="prog-add">ДОБАВИТЬ ПУНКТ</button>
+            </div>
+          </div>
+
+          <!-- EDIT -->
+          <div class="panel" id="p-edit">
+            <div class="panel-head">
+              <span class="label">ИЗМЕНИТЬ ЗАПИСЬ</span>
+              <span class="panel-note">Переименование, узор, часы и пункты. Часы, которые считает лаунчер, изменить нельзя.</span>
+            </div>
+            <div class="edit-body">
+              <section class="edit-block">
+                <div class="edit-block-head">
+                  <span class="label">КАРТОЧКА ИГРЫ</span>
+                  <span class="label mono" id="edit-code">—</span>
+                </div>
+                <div class="edit-row">
+                  <label class="field"><span>ИГРА</span><select id="edit-game"></select></label>
+                  <label class="field"><span>НАЗВАНИЕ ИГРЫ <i class="hint" data-tip="Вкладка в картотеке. Переименование не создаёт новую игру — пункты и часы остаются с ней.">?</i></span>
+                    <input id="edit-name" type="text" autocomplete="off" placeholder="НАЗВАНИЕ">
+                  </label>
+                  <label class="field field--narrow"><span>ЧАСЫ ВРУЧНУЮ <i class="hint" data-tip="Наиграно в других лаунчерах. Прибавляется к часам лаунчера, но сами счётчики лаунчера не меняются.">?</i></span>
+                    <input id="edit-hours" type="number" min="0" step="0.5" value="0">
+                  </label>
+                </div>
+
+                <div class="edit-hidden-row">
+                  <label class="check check--row"><input id="edit-hidden" type="checkbox"><span>СКРЫТЬ ИГРУ В КАРТОТЕКЕ</span></label>
+                  <p class="set-note">Скрытая игра не показывается в списке, пока в картотеке не включён фильтр «СКРЫТЫЕ».</p>
+                </div>
+
+                <div class="edit-sigil-row">
+                  <div class="sigil-editor">
+                    <span class="label">УЗОР КАРТОЧКИ 7×7</span>
+                    <div class="sigil-edit" id="edit-sigil"></div>
+                  </div>
+                  <div class="sigil-side">
+                    <div class="sigil-tools">
+                      <button class="mini" id="sigil-invert">ИНВЕРТ</button>
+                      <button class="mini" id="sigil-mirror">ЗЕРКАЛО</button>
+                      <button class="mini" id="sigil-reset">СБРОС</button>
+                    </div>
+                    <div class="sigil-stats">
+                      <div class="kv2"><span>ЧАСЫ ЛАУНЧЕРА</span><b class="mono" id="edit-auto">0 Ч</b></div>
+                      <div class="kv2"><span>ВСЕГО С РУЧНЫМИ</span><b class="mono" id="edit-total">0 Ч</b></div>
+                    </div>
+                    <p class="set-note">Клик по клетке включает и выключает пиксель. «Сброс» вернёт узор, сгенерированный из названия.</p>
+                  </div>
+                </div>
+
+                <div class="edit-actions">
+                  <button class="btn-solid" id="edit-save">СОХРАНИТЬ ИГРУ</button>
+                  <button class="btn-danger" id="edit-delete">УДАЛИТЬ ИГРУ</button>
+                </div>
+              </section>
+
+              <section class="edit-block edit-items">
+                <div class="edit-block-head">
+                  <span class="label">ПУНКТЫ ЗАПУСКА</span>
+                  <div class="head-actions">
+                    <button class="mini" id="edit-item-new">НОВЫЙ ПУНКТ</button>
+                    <span class="label mono" id="edit-items-count">00</span>
+                  </div>
+                </div>
+                <div class="scroll edit-items-list" id="edit-items"></div>
+
+                <div class="edit-item-form hidden" id="edit-item-form">
+                  <div class="edit-item-title">
+                    <span class="label">ПУНКТ</span>
+                    <span class="mono label" id="edit-item-caption">—</span>
+                  </div>
+                  <div class="edit-item-grid">
+                    <label class="field"><span>НАЗВАНИЕ ПУНКТА <i class="hint" data-tip="Название строки в списке запуска этой игры.">?</i></span>
+                      <input id="edit-item-name" type="text" autocomplete="off">
+                    </label>
+                    <label class="field field--narrow"><span>ЗАДЕРЖКА, СЕК <i class="hint" data-tip="Пауза перед запуском пункта. Именно так настраивался трейнер BG3 — вместо него теперь можно обойтись аргументами Steam.">?</i></span>
+                      <input id="edit-item-delay" type="number" min="0" value="0">
+                    </label>
+                    <div class="field span-all"><span>ПУТЬ <i class="hint" data-tip="Если игра переехала — вставьте новый путь или выберите через «Обзор».">?</i></span>
+                      <span class="input-row">
+                        <input id="edit-item-path" type="text" autocomplete="off">
+                        <button class="mini-btn" id="edit-item-browse">ОБЗОР</button>
+                      </span>
+                    </div>
+                    <div class="field span-all"><span>АРГУМЕНТЫ <i class="hint" data-tip="Параметры запуска. Нажмите пресет, чтобы подставить набор — повторный клик его уберёт.">?</i></span>
+                      <input id="edit-item-args" type="text" autocomplete="off">
+                      <div class="presets" data-presets="edit-item-args"></div>
+                    </div>
+                    <label class="check"><input id="edit-item-default" type="checkbox"><span>ВКЛЮЧАТЬ ПО УМОЛЧАНИЮ</span></label>
+                    <div class="edit-item-actions">
+                      <button class="btn-outline" id="edit-item-cancel">ОТМЕНА</button>
+                      <button class="btn-solid" id="edit-item-save">СОХРАНИТЬ ПУНКТ</button>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+
+          <div class="panel" id="p-steam">
+            <div class="panel-head">
+              <span class="label">ИМПОРТ БИБЛИОТЕКИ STEAM</span>
+              <span class="panel-note">Игры добавляются через steam:// — безопасно для VAC</span>
+            </div>
+            <div class="panel-body">
+              <button class="btn-outline" id="steam-scan">НАЙТИ УСТАНОВЛЕННЫЕ ИГРЫ</button>
+              <div class="scroll pick-list" id="steam-list">
+                <div class="pick-empty">Список пуст. Нажмите «Найти установленные игры».</div>
+              </div>
+              <button class="btn-solid" id="steam-import">ИМПОРТИРОВАТЬ ОТМЕЧЕННЫЕ</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ---------- 04 PROFILES ---------- -->
+    <section class="view" data-view="profiles">
+      <div class="grid grid-prof">
+        <section class="cell cell--a prof-list-cell">
+          <div class="cell-head">
+            <span class="label">ПРОФИЛИ ЗАПУСКА</span>
+            <span class="label mono" id="prof-count">00</span>
+          </div>
+          <div class="scroll prof-list" id="profile-list"></div>
+          <button class="catalog-add" id="btn-prof-new"><span class="plus mono">+</span>НОВЫЙ ПРОФИЛЬ</button>
+        </section>
+
+        <section class="cell cell--b prof-edit">
+          <div class="cell-head">
+            <span class="label">РЕДАКТОР ПРОФИЛЯ</span>
+            <span class="label mono" id="prof-code">—</span>
+          </div>
+          <div class="prof-body">
+            <div class="prof-name-row">
+              <label class="field"><span>НАЗВАНИЕ ПРОФИЛЯ <i class="hint" data-tip="Имя набора, например «Турнир» или «Соло». Профиль запускает выбранные пункты по порядку.">?</i></span>
+                <input id="prof-name" type="text" placeholder="ТУРНИР" autocomplete="off">
+              </label>
+              <div class="prof-preview">
+                <div class="kv2"><span>ПУНКТОВ В ПРОФИЛЕ</span><b class="mono" id="prof-total">0</b></div>
+                <div class="kv2"><span>ОБЩАЯ ЗАДЕРЖКА</span><b class="mono" id="prof-delay">0 С</b></div>
+              </div>
+            </div>
+
+            <div class="prof-cols">
+              <div class="prof-col">
+                <div class="prof-col-head"><span class="label">ДОСТУПНЫЕ ПУНКТЫ</span><span class="label mono" id="prof-avail-count">00</span></div>
+                <div class="scroll prof-avail" id="prof-avail"></div>
+              </div>
+              <div class="prof-col">
+                <div class="prof-col-head"><span class="label">ПОРЯДОК ЗАПУСКА</span><span class="label mono" id="prof-order-count">00</span></div>
+                <div class="scroll prof-order" id="prof-order"></div>
+              </div>
+            </div>
+          </div>
+          <div class="prof-foot">
+            <button class="btn-outline" id="prof-delete">УДАЛИТЬ</button>
+            <button class="btn-solid" id="prof-save">СОХРАНИТЬ</button>
+            <button class="btn-solid btn-accent" id="prof-launch">ЗАПУСТИТЬ ПРОФИЛЬ</button>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ---------- 05 SETTINGS ---------- -->
+    <section class="view" data-view="settings">
+      <div class="grid grid-set">
+        <section class="cell cell--a set-theme">
+          <div class="cell-head"><span class="label">ИНТЕРФЕЙС</span></div>
+          <div class="set-body">
+            <div class="theme-pair">
+              <button class="theme-opt" data-set-theme="dark"><span class="sw sw--dark"></span>ТЁМНАЯ</button>
+              <button class="theme-opt" data-set-theme="light"><span class="sw sw--light"></span>СВЕТЛАЯ</button>
+            </div>
+            <label class="check check--row">
+              <input id="set-transitions" type="checkbox" checked>
+              <span>ПЕРЕХОДЫ МЕЖДУ РАЗДЕЛАМИ</span>
+            </label>
+            <div class="set-line">
+              <span class="label">ЯЗЫК / LANGUAGE / 语言</span>
+              <div class="lang-pair">
+                <button class="lang-opt" type="button" data-set-lang="ru">РУС</button>
+                <button class="lang-opt" type="button" data-set-lang="en">ENG</button>
+                <button class="lang-opt" type="button" data-set-lang="zh">中文</button>
+              </div>
+            </div>
+            <div class="set-line">
+              <span class="label">МАСШТАБ ИНТЕРФЕЙСА</span>
+              <div class="scale-row">
+                <button class="mini" type="button" id="scale-minus" title="Мельче">−</button>
+                <button class="scale-val mono" type="button" id="scale-value" title="Сбросить до 100%">100%</button>
+                <button class="mini" type="button" id="scale-plus" title="Крупнее">+</button>
+              </div>
+            </div>
+            <p class="set-note">Масштаб от 80 до 140 %: шаг 5 %. Язык и масштаб применяются сразу и сохраняются в профиле.</p>
+          </div>
+        </section>
+
+        <section class="cell cell--b set-config">
+          <div class="cell-head"><span class="label">КОНФИГУРАЦИЯ</span></div>
+          <div class="set-body">
+            <div class="path-box mono" id="set-path">—</div>
+            <div class="hotkeys">
+              <span class="label">ГОРЯЧИЕ КЛАВИШИ</span>
+              <div class="hotkeys-grid">
+                <div class="hk"><kbd>Ctrl</kbd><kbd>R</kbd><span>запуск выбранного</span></div>
+                <div class="hk"><kbd>Ctrl</kbd><kbd>F</kbd><span>поиск по картотеке</span></div>
+                <div class="hk"><kbd>Ctrl</kbd><kbd>клик</kbd><span>запуск только пункта</span></div>
+                <div class="hk"><kbd>Ctrl</kbd><kbd>,</kbd><span>настройки</span></div>
+                <div class="hk"><kbd>Esc</kbd><span>закрыть / назад</span></div>
+              </div>
+            </div>
+            <p class="set-note">config.ini хранит игры, пункты, аргументы, задержки, часы, узоры и скрытые игры. profiles.json — профили запуска.</p>
+            <button class="block-btn push" id="btn-config-3">ОТКРЫТЬ ПАПКУ КОНФИГА</button>
+          </div>
+        </section>
+
+        <section class="cell cell--c set-system">
+          <div class="cell-head"><span class="label">СИСТЕМА</span></div>
+          <div class="set-body">
+            <div class="spec">
+              <div class="kv2"><span>ВЕРСИЯ</span><b class="mono" id="set-version">—</b></div>
+              <div class="kv2"><span>ИГР В КАРТОТЕКЕ</span><b class="mono" id="set-games">0</b></div>
+              <div class="kv2"><span>ПУНКТОВ ВСЕГО</span><b class="mono" id="set-items">0</b></div>
+            </div>
+            <label class="check check--row">
+              <input id="set-tray" type="checkbox">
+              <span>ЗНАЧОК В ТРЕЕ — ЗАКРЫТИЕ СВОРАЧИВАЕТ</span>
+            </label>
+            <label class="check check--row">
+              <input id="set-autostart" type="checkbox">
+              <span>АВТОЗАПУСК С WINDOWS</span>
+            </label>
+            <div class="set-actions">
+              <button class="block-btn" id="btn-pin-taskbar">ЗАКРЕПИТЬ НА ПАНЕЛИ ЗАДАЧ</button>
+              <button class="block-btn" id="btn-stop-2">ЗАКРЫТЬ ЗАПУЩЕННОЕ</button>
+              <button class="block-btn" id="btn-log-2">ОТКРЫТЬ ЖУРНАЛ</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="cell cell--light set-data">
+          <div class="cell-head"><span class="label label--ink">ДАННЫЕ</span></div>
+          <div class="set-body">
+            <div class="spec">
+              <div class="kv2"><span>ИГР В КОПИИ</span><b class="mono" id="data-games">0</b></div>
+              <div class="kv2"><span>ЧАСОВ НАИГРАНО</span><b class="mono" id="data-hours">0 Ч</b></div>
+              <div class="kv2"><span>ПАПКА ДАННЫХ</span><b class="mono" id="data-dir">—</b></div>
+            </div>
+            <p class="set-note">Экспорт сохраняет игры, пути, аргументы, задержки, узоры, часы, скрытые игры и профили в один JSON. Импорт заменяет конфиг — прошлый сохраняется резервной копией.</p>
+            <div class="set-actions set-actions--grid">
+              <button class="block-btn" id="btn-export">ЭКСПОРТ ДАННЫХ</button>
+              <button class="block-btn" id="btn-import">ИМПОРТ ДАННЫХ</button>
+              <button class="block-btn" id="btn-wizard">МАСТЕР НАСТРОЙКИ</button>
+              <button class="block-btn block-btn--danger" id="btn-reset-settings">СБРОС НАСТРОЕК</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="cell cell--c set-about">
+          <div class="about-text">
+            <span class="label">CREDIT</span>
+            <h2>СОЗДАН<br>MAGIFOX163</h2>
+            <p>Game Launcher — портативный лаунчер игр для Windows: своя картотека, Steam-библиотека, профили запуска и минимум лишнего. Исходный код открыт на GitHub и GitCode.</p>
+            <div class="about-links">
+              <button class="about-link" type="button" id="btn-link-github" title="Страница проекта на GitHub">GITHUB ↗</button>
+              <button class="about-link" type="button" id="btn-link-gitcode" title="Страница проекта на GitCode">GITCODE ↗</button>
+              <button class="about-link about-link--check" type="button" id="btn-check-update">ПРОВЕРИТЬ ОБНОВЛЕНИЯ</button>
+            </div>
+            <div class="update-line mono" id="update-line">ПРОВЕРКА ОБНОВЛЕНИЙ…</div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= BOTTOM BAR — HALF MODULE ================= -->
+  <footer class="bottombar">
+    <button class="bb-status" id="bb-running" title="Показать запущенную игру">
+      <span class="dot is-off" id="status-dot"></span>
+      <span class="mono bb-status-text" id="status-text">НЕ ЗАПУЩЕНО</span>
+      <span class="mono bb-status-time" id="status-time"></span>
+    </button>
+    <div class="bb-mid mono" id="status-mid">—</div>
+    <div class="bb-right">
+      <button class="bb-btn" id="btn-config">ПАПКА КОНФИГА</button>
+      <span class="mono bb-ver" id="version">v3.0</span>
+    </div>
+  </footer>
+
+  <!-- ================= SETUP — FULL SCREEN ================= -->
+  <section class="screen hidden" id="setup-screen">
+    <div class="setup-head">
+      <span class="tag tag--volt">ПЕРВЫЙ ЗАПУСК</span>
+      <h2>НАСТРОЙКА БИБЛИОТЕКИ</h2>
+      <p class="mono" id="setup-status">СКАНИРОВАНИЕ…</p>
+    </div>
+    <div class="setup-bar"><i id="setup-fill"></i></div>
+    <div class="scroll setup-list" id="setup-list"></div>
+    <button class="setup-cta" id="setup-done" disabled>ПОДОЖДИТЕ…</button>
+  </section>
+
+  <!-- ================= RUNNING — WHAT TO CLOSE ================= -->
+  <section class="screen hidden" id="running-screen">
+    <div class="run-head">
+      <span class="tag tag--orange">ЗАКРЫТИЕ</span>
+      <h2>ЧТО ЗАКРЫТЬ?</h2>
+      <p class="mono" id="run-sub">ЛАУНЧЕР ВИДИТ ТОЛЬКО ТО, ЧТО ЗАПУСТИЛ САМ</p>
+    </div>
+    <div class="scroll run-list" id="run-list"></div>
+    <div class="run-actions">
+      <button class="run-cancel" id="run-cancel">ОТМЕНА</button>
+      <button class="run-go" id="run-go">ЗАКРЫТЬ ВЫБРАННЫЕ</button>
+    </div>
+  </section>
+
+  <!-- ================= CONFIRM — FULL SCREEN ================= -->
+  <section class="screen hidden" id="confirm-screen">
+    <div class="confirm-text">
+      <span class="tag tag--orange">ПОДТВЕРЖДЕНИЕ</span>
+      <h2 id="confirm-title">—</h2>
+      <p class="mono" id="confirm-msg">—</p>
+    </div>
+    <div class="confirm-actions">
+      <button class="confirm-no" id="confirm-no">ОТМЕНА</button>
+      <button class="confirm-yes" id="confirm-yes">ПОДТВЕРДИТЬ</button>
+    </div>
+  </section>
+
+  <!-- ================= ONBOARDING WIZARD — FIRST RUN / RESET ================= -->
+  <section class="wizard hidden" id="wizard">
+    <header class="wz-head">
+      <div class="wz-head-main">
+        <span class="tag tag--volt" id="wz-tag">МАСТЕР НАСТРОЙКИ</span>
+        <span class="wz-count mono" id="wz-count">ШАГ 01 / 04</span>
+      </div>
+      <ol class="wz-steps" id="wz-steps"></ol>
+      <div class="wz-progress"><i id="wz-progress"></i></div>
+    </header>
+    <div class="wz-body">
+      <aside class="wz-meta">
+        <span class="wz-meta-num mono" id="wz-num">01</span>
+        <h2 class="wz-meta-title" id="wz-title">—</h2>
+        <p class="wz-meta-text" id="wz-text">—</p>
+        <p class="wz-meta-note mono" id="wz-extra"></p>
+      </aside>
+      <div class="wz-content" id="wz-content"></div>
+    </div>
+    <footer class="wz-foot">
+      <span class="wz-foot-note mono" id="wz-foot-note"></span>
+      <div class="wz-foot-actions">
+        <button class="wz-btn wz-back" id="wz-back" type="button">НАЗАД</button>
+        <button class="wz-btn wz-next" id="wz-next" type="button">ДАЛЕЕ</button>
+        <button class="wz-btn wz-finish hidden" id="wz-finish" type="button">НАЧАТЬ ИСПОЛЬЗОВАНИЕ</button>
+      </div>
+    </footer>
+  </section>
+
+  <div class="update-banner hidden" id="update-banner" role="status">
+    <div class="update-banner-main">
+      <span class="label">ОБНОВЛЕНИЕ</span>
+      <b class="update-banner-ver mono" id="update-banner-ver">—</b>
+      <span class="update-banner-text mono" id="update-banner-text">ДОСТУПНА НОВАЯ ВЕРСИЯ</span>
+    </div>
+    <div class="update-banner-actions">
+      <button class="mini" type="button" id="btn-update-later">ПОЗЖЕ</button>
+      <button class="update-download" type="button" id="btn-update-download">СКАЧАТЬ</button>
+    </div>
+  </div>
+
+  <div class="tip hidden" id="tip"></div>
+  <div class="toast" id="toast"></div>
+</div>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

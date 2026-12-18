@@ -1,0 +1,48 @@
+{
+  "name": "game-launcher",
+  "version": "3.5.0",
+  "private": true,
+  "description": "Game launcher with a modular Swiss-grid interface, packaged as a native Windows executable",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --x64 --dir",
+    "portable": "electron-builder --win --x64 --portable"
+  },
+  "devDependencies": {
+    "electron": "37.10.3",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "ru.local.gamelauncher",
+    "productName": "Game Launcher",
+    "artifactName": "GameLauncher-${version}.exe",
+    "asar": false,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "requestedExecutionLevel": "asInvoker"
+    }
+  },
+  "author": "Magifox163",
+  "homepage": "https://github.com/chivos38/game-launcher#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/chivos38/game-launcher.git"
+  },
+  "license": "MIT"
+}
